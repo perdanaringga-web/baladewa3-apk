@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Admin Gang Baladewa 3</title>
+<meta name="claude:search" content="Aplikasi administrasi dan iuran warga untuk Gang Baladewa 3. Mencatat data KK, iuran bulanan, kas masuk dan keluar, surat pengantar, inventaris, ronda, dan laporan. Mirip aplikasi admin warga seluler.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2fa;--card:#fff;--tx:#1a2233;--mut:#5b6678;--bd:#d5ddec;--pr:#1565c0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--tx:#e8edf8;--mut:#9aa7c0;--bd:#2c3a5a}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--tx:#e8edf8;--mut:#9aa7c0;--bd:#2c3a5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Roboto,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header{background:linear-gradient(90deg,#1565c0,#0d47a1);color:#fff;padding:16px 20px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;font-size:13px}
+main{padding:14px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:18px}.mut{color:var(--mut);font-size:14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.st{border-radius:18px;padding:14px;color:#fff;font-size:13px}.st b{display:block;font-size:22px;margin-top:4px}
+.b1{background:linear-gradient(135deg,#1565c0,#0d47a1)}.b2{background:linear-gradient(135deg,#2e7d32,#1b5e20)}.b3{background:linear-gradient(135deg,#c62828,#7f0000)}.b4{background:linear-gradient(135deg,#6a1b9a,#38006b)}
+button,select,input,textarea{font:inherit}
+.btn{border:2px solid var(--pr);background:var(--pr);color:#fff;border-radius:14px;padding:12px;font-weight:700;width:100%;margin-top:8px}
+.btn.o{background:transparent;color:var(--pr)}.btn.gr{background:#1e8a4c;border-color:#1e8a4c}.btn.rd{background:#c62828;border-color:#c62828}
+.row{display:flex;gap:8px}.row>*{flex:1}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);margin:4px 0 8px}
+label{font-size:14px;font-weight:600;color:var(--mut)}
+.li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.li small{display:block;color:var(--mut)}.x{color:#c62828;background:none;border:0;font-size:18px}
+.in{color:#1e8a4c}.out{color:#c62828}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;overflow-x:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-width:58px;border:0;background:none;color:var(--mut);padding:8px 2px;font-size:11px;font-weight:600}nav button i{display:block;font-style:normal;font-size:22px}nav button.a{color:var(--pr)}
+.ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}.ov.s{display:flex}
+.sh{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px;max-height:90vh;overflow:auto}
+.ft{text-align:center;font-size:12px;color:var(--mut);margin:20px 0}
+.pill{font-size:12px;padding:2px 8px;border-radius:10px;background:#2e7d3222;color:#2e7d32}.pill.r{background:#c6282822;color:#c62828}
+@media print{nav,header,.noprint{display:none}}
+</style></head><body>
+<header><h1>Admin Gang Baladewa 3</h1><p id="sub"></p></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<div class="ov" id="ov"><div class="sh" id="sh"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const K='baladewa3';let D={set:{rt:'',rw:'',kel:'',kec:'',ketua:'',almt:'',tarif:0},kk:[],bayar:[],kas:[],surat:[],inv:[],pinjam:[],keg:[]};
+try{const x=localStorage.getItem(K);if(x)D=Object.assign(D,JSON.parse(x))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+const tgl=now.getDate()+' '+BL[M].slice(0,3)+' '+Y;
+const ym=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const tabs=[['Beranda','🏠'],['Warga','👨‍👩‍👧'],['Iuran','💳'],['Kas','💰'],['Surat','✉️'],['Barang','📦'],['Laporan','📊'],['Atur','⚙️']];
+let tab='Beranda',bulan=ym(Y,M);
+const uid=()=>Date.now()+Math.random();
+const tarifKK=k=>k.tarif>0?+k.tarif:+D.set.tarif;
+const aktif=()=>D.kk.filter(k=>k.aktif!==false);
+const bulanOpts=()=>{let o='';for(let i=-6;i<=6;i++){const d=new Date(Y,M+i,1),v=ym(d.getFullYear(),d.getMonth());o+=`<option value="${v}" ${v==bulan?'selected':''}>${BL[d.getMonth()]} ${d.getFullYear()}</option>`}return o};
+const bl=v=>{const[a,b]=v.split('-');return BL[b-1]+' '+a};
+const paid=(kid,b)=>D.bayar.filter(p=>p.kk==kid&&p.bulan==b).reduce((s,p)=>s+ +p.jml,0);
+const tagihan=b=>aktif().reduce((s,k)=>s+tarifKK(k),0);
+const terkumpul=b=>D.bayar.filter(p=>p.bulan==b).reduce((s,p)=>s+ +p.jml,0);
+const saldo=()=>D.kas.reduce((s,t)=>s+(t.jenis=='in'?1:-1)*t.jml,0);
+const kasBulan=(b,j)=>D.kas.filter(t=>t.tgl.startsWith(b)&&t.jenis==j).reduce((s,t)=>s+t.jml,0);
+function tunggakan(){let tot=0,list=[];aktif().forEach(k=>{let s=0;for(let m=0;m<=M;m++){const b=ym(Y,m);s+=Math.max(0,tarifKK(k)-paid(k.id,b))}if(s>0){list.push([k,s]);tot+=s}});return[tot,list]}
+function ov(h){$('#sh').innerHTML=h;$('#ov').classList.add('s')}function cl(){$('#ov').classList.remove('s')}
+$('#ov').onclick=e=>{if(e.target.id=='ov')cl()};
+function go(t){tab=t;render()}
+function render(){
+$('#sub').textContent='Administrasi & Iuran Warga • '+tgl;
+$('#nav').innerHTML=tabs.map(([n,i])=>`<button class="${n==tab?'a':''}" onclick="go('${n}')"><i>${i}</i>${n}</button>`).join('');
+$('#m').innerHTML=V[tab]()+`<div class="ft">Admin Gang Baladewa 3 • v1.0</div>`;scrollTo(0,0)}
+const sel=(id,f)=>`<label>Bulan</label><select id="${id}" onchange="bulan=this.value;${f}">${bulanOpts()}</select>`;
+const V={
+Beranda(){const[t]=tunggakan(),a=aktif(),jiwa=a.reduce((s,k)=>s+(+k.jiwa||0),0);
+const kg=D.keg.filter(x=>x.tgl>=now.toISOString().slice(0,10)).sort((a,b)=>a.tgl>b.tgl?1:-1).slice(0,3);
+const tr=[...D.kas].sort((a,b)=>b.id-a.id).slice(0,5);
+return `<div class="g"><div class="st b1">Saldo Kas<b>${rp(saldo())}</b></div><div class="st b2">Iuran Terkumpul ${bl(ym(Y,M))}<b>${rp(terkumpul(ym(Y,M)))}</b></div><div class="st b3">Total Tunggakan Tahun Ini<b>${rp(t)}</b></div><div class="st b4">KK / Warga Aktif<b>${a.length} KK • ${jiwa} jiwa</b></div></div>
+<div class="card"><h2>Aksi Cepat</h2><div class="row"><button class="btn" onclick="go('Iuran')">Bayar Iuran</button><button class="btn o" onclick="go('Surat')">Buat Surat Pengantar</button></div><div class="row"><button class="btn o" onclick="fKK()">Tambah KK</button><button class="btn o" onclick="fKas('in')">Kas Masuk</button><button class="btn o" onclick="fKas('out')">Kas Keluar</button></div></div>
+<div class="card"><h2>Kegiatan & Ronda Terdekat</h2>${kg.map(x=>`<div class="li"><div><b>${x.nama}</b><small>${x.tgl} • Petugas: ${x.petugas||'-'}</small></div></div>`).join('')||'<p class="mut">Belum ada kegiatan.</p>'}</div>
+<div class="card"><h2>Transaksi Terakhir</h2>${tr.map(trRow).join('')||'<p class="mut">Belum ada transaksi kas.</p>'}</div>`},
+Warga(){const q=(window.q||'').toLowerCase();const l=D.kk.filter(k=>(k.nama+k.blok+k.no).toLowerCase().includes(q));
+return `<div class="card"><h2>Data Kartu Keluarga (KK)</h2><input placeholder="Cari kepala keluarga / blok / nomor rumah..." value="${window.q||''}" oninput="window.q=this.value;render2()">
+<div id="kkl">${kkList(l)}</div><button class="btn" onclick="fKK()">Tambah KK</button></div>`},
+Iuran(){const a=aktif(),tg=tagihan(bulan),tk=terkumpul(bulan),[t,l]=tunggakan();
+return `<div class="card"><h2>Iuran ${bl(bulan)}</h2>${sel('b','render()')}<p class="mut">Tarif global: ${rp(D.set.tarif)}/bulan per KK (KK bertarif khusus mengikuti tarif khususnya). Ubah di Pengaturan.</p>
+${a.length?'':'<p class="mut">Belum ada KK aktif.</p>'}<div class="li"><span>Total tagihan</span><b>${rp(tg)}</b></div><div class="li"><span>Terkumpul</span><b>${rp(tk)}</b></div><div class="li"><span>Sisa bulan ini</span><b>${rp(Math.max(0,tg-tk))}</b></div>
+<button class="btn" onclick="fBayar()">Catat Pembayaran Iuran</button></div>
+<div class="card"><h2>Daftar Tunggakan Tahun Ini</h2>${l.map(([k,s])=>`<div class="li"><span>${k.nama}<small>${k.blok||''} ${k.no||''}</small></span><b class="out">${rp(s)}</b></div>`).join('')||'<p class="mut">Tidak ada tunggakan. Semua KK lunas tahun ini.</p>'}</div>`},
+Kas(){const l=D.kas.filter(t=>t.tgl.startsWith(bulan)).sort((a,b)=>b.id-a.id);
+return `<div class="g"><div class="st b1">Saldo Kas (semua waktu)<b>${rp(saldo())}</b></div><div class="st b2">Masuk ${bl(bulan)}<b>${rp(kasBulan(bulan,'in'))}</b></div><div class="st b3">Keluar ${bl(bulan)}<b>${rp(kasBulan(bulan,'out'))}</b></div><div class="st b4">Selisih Bulan Ini<b>${rp(kasBulan(bulan,'in')-kasBulan(bulan,'out'))}</b></div></div>
+<div class="card"><h2>Kas ${bl(bulan)}</h2>${sel('b','render()')}${l.map(trRow).join('')||'<p class="mut">Belum ada transaksi bulan ini.</p>'}<div class="row"><button class="btn gr" onclick="fKas('in')">+ Kas Masuk</button><button class="btn rd" onclick="fKas('out')">− Kas Keluar</button></div></div>`},
+Surat(){return `<div class="card"><h2>Surat Pengantar</h2><p class="mut">Kop surat: Gang Baladewa 3. Atur kelurahan/kecamatan dan nama ketua di Pengaturan.</p><button class="btn" onclick="fSurat()">Buat Surat Pengantar</button></div>
+<div class="card"><h2>Riwayat Surat</h2>${D.surat.slice().reverse().map(s=>`<div class="li"><span>${s.nama}<small>${s.keperluan} • ${s.tgl}</small></span><span><button class="x" onclick="cetak(${s.id})">🖨</button><button class="x" onclick="del('surat',${s.id})">🗑</button></span></div>`).join('')||'<p class="mut">Belum ada surat dibuat.</p>'}</div>`},
+Barang(){return `<div class="card"><h2>Inventaris</h2>${D.inv.map(i=>`<div class="li"><span>${i.nama}<small>Jumlah: ${i.jml} • ${i.kondisi||''}</small></span><button class="x" onclick="del('inv',${i.id})">🗑</button></div>`).join('')||'<p class="mut">Belum ada inventaris (tenda, kursi, sound, dll).</p>'}<button class="btn" onclick="fInv()">Tambah Inventaris</button></div>
+<div class="card"><h2>Catatan Peminjaman</h2>${D.pinjam.map(p=>`<div class="li"><span>${p.barang} — ${p.peminjam}<small>${p.tgl} • ${p.kembali?'Sudah kembali':'Dipinjam'}</small></span>${p.kembali?'':`<button class="x" onclick="kembali(${p.id})">✔</button>`}</div>`).join('')||'<p class="mut">Belum ada peminjaman.</p>'}${D.inv.length?'<button class="btn o" onclick="fPinjam()">Catat Peminjaman</button>':''}</div>
+<div class="card"><h2>Kegiatan & Jadwal Ronda</h2>${D.keg.slice().sort((a,b)=>a.tgl>b.tgl?1:-1).map(k=>`<div class="li"><span>${k.nama}<small>${k.tgl} • Petugas: ${k.petugas||'-'}</small></span><button class="x" onclick="del('keg',${k.id})">🗑</button></div>`).join('')||'<p class="mut">Belum ada kegiatan/ronda terjadwal.</p>'}<button class="btn" onclick="fKeg()">Tambah Kegiatan/Ronda</button></div>`},
+Laporan(){const a=aktif(),tg=tagihan(bulan),tk=terkumpul(bulan),h=now.toISOString().slice(0,10);
+const hi=D.kas.filter(t=>t.tgl==h);const hin=hi.filter(t=>t.jenis=='in').reduce((s,t)=>s+t.jml,0),hout=hi.filter(t=>t.jenis=='out').reduce((s,t)=>s+t.jml,0);
+return `<div class="card"><h2>Laporan Bulanan</h2>${sel('b','render()')}<div class="li"><span>Kas masuk</span><b>${rp(kasBulan(bulan,'in'))}</b></div><div class="li"><span>Kas keluar</span><b>${rp(kasBulan(bulan,'out'))}</b></div><div class="li"><span>Selisih bulan ini</span><b>${rp(kasBulan(bulan,'in')-kasBulan(bulan,'out'))}</b></div><div class="li"><span>Saldo kas keseluruhan</span><b>${rp(saldo())}</b></div><div class="li"><span>Tagihan iuran (${a.length} KK)</span><b>${rp(tg)}</b></div><div class="li"><span>Iuran terkumpul</span><b>${rp(tk)}</b></div><div class="li"><span>Sisa iuran bulan ini</span><b>${rp(Math.max(0,tg-tk))}</b></div>
+<div class="row noprint"><button class="btn" onclick="lapHtml()">Ekspor PDF / Cetak</button><button class="btn o" onclick="csv()">Ekspor CSV</button></div></div>
+<div class="card"><h2>Rekap Iuran per KK — ${bl(bulan)}</h2>${a.map(k=>{const p=paid(k.id,bulan),t=tarifKK(k);return `<div class="li"><span>${k.nama}</span><span>${rp(p)} / ${rp(t)} <span class="pill ${p>=t?'':'r'}">${p>=t?'Lunas':'Belum'}</span></span></div>`}).join('')||'<p class="mut">Belum ada KK aktif.</p>'}</div>
+<div class="card"><h2>Laporan Hari Ini (${tgl})</h2><div class="li"><span>Kas masuk hari ini</span><b>${rp(hin)}</b></div><div class="li"><span>Kas keluar hari ini</span><b>${rp(hout)}</b></div></div>`},
+Atur(){const s=D.set;return `<div class="card"><h2>Profil Gang</h2>
+<label>Kelurahan / Desa</label><input id="s3" value="${s.kel}"><label>Kecamatan</label><input id="s4" value="${s.kec}"><label>Nama ketua</label><input id="s5" value="${s.ketua}"><label>Alamat sekretariat</label><input id="s6" value="${s.almt}"><label>Tarif iuran global per bulan per KK (KK bertarif khusus mengikuti tarif khususnya)</label><input id="s7" type="number" value="${s.tarif}">
+<button class="btn" onclick="simpanSet()">Simpan Profil</button></div>
+<div class="card"><h2>Tampilan</h2><div class="row"><button class="btn o" onclick="tema('light')">Terang</button><button class="btn o" onclick="tema('dark')">Gelap</button></div></div>
+<div class="card"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di perangkat ini. Unduh cadangan secara berkala.</p><div class="row"><button class="btn o" onclick="backup()">Unduh Cadangan</button><button class="btn o" onclick="$('#rf').click()">Pulihkan</button></div><input id="rf" type="file" accept=".json" hidden onchange="restore(this)"></div>`}};
+function trRow(t){return `<div class="li"><span>${t.ket||'(tanpa keterangan)'}<small>${t.tgl}</small></span><span><b class="${t.jenis}">${t.jenis=='in'?'+':'−'}${rp(t.jml)}</b> <button class="x" onclick="del('kas',${t.id})">🗑</button></span></div>`}
+function kkList(l){return l.map(k=>`<div class="li"><span>${k.nama}<small>${k.blok||''} No. ${k.no||'-'} • ${k.jiwa||0} jiwa${k.tarif>0?' • tarif '+rp(k.tarif):''}${k.aktif===false?' • nonaktif':''}</small></span><span><button class="x" onclick="fKK(${k.id})">✏️</button><button class="x" onclick="del('kk',${k.id})">🗑</button></span></div>`).join('')||'<p class="mut">Belum ada data KK. Ketuk Tambah KK.</p>'}
+function render2(){$('#kkl').innerHTML=kkList(D.kk.filter(k=>(k.nama+k.blok+k.no).toLowerCase().includes((window.q||'').toLowerCase())))}
+function del(t,id){if(!confirm2('Hapus data ini?'))return;D[t]=D[t].filter(x=>x.id!=id);save();render()}
+function confirm2(m){return window.confirm(m)}
+function fKK(id){const k=D.kk.find(x=>x.id==id)||{};ov(`<h2>${id?'Ubah':'Tambah'} KK</h2><label>Kepala keluarga</label><input id="f1" value="${k.nama||''}"><label>Blok</label><input id="f2" value="${k.blok||''}"><label>Nomor rumah</label><input id="f3" value="${k.no||''}"><label>Jumlah jiwa</label><input id="f4" type="number" value="${k.jiwa||1}"><label>Tarif khusus (0 = ikut tarif global)</label><input id="f5" type="number" value="${k.tarif||0}"><label>Status</label><select id="f6"><option value="1">Aktif</option><option value="0" ${k.aktif===false?'selected':''}>Nonaktif</option></select><button class="btn" onclick="sKK(${id||0})">Simpan</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sKK(id){const o={nama:$('#f1').value.trim(),blok:$('#f2').value,no:$('#f3').value,jiwa:+$('#f4').value,tarif:+$('#f5').value,aktif:$('#f6').value=='1'};if(!o.nama)return;if(id)Object.assign(D.kk.find(x=>x.id==id),o);else D.kk.push({id:uid(),...o});save();cl();render()}
+function fBayar(){if(!aktif().length){ov('<p>Tambahkan KK terlebih dahulu di menu Warga.</p><button class="btn" onclick="cl()">OK</button>');return}
+ov(`<h2>Catat Pembayaran — ${bl(bulan)}</h2><label>KK</label><select id="f1">${aktif().map(k=>`<option value="${k.id}">${k.nama} (sisa ${rp(Math.max(0,tarifKK(k)-paid(k.id,bulan)))})</option>`).join('')}</select><label>Jumlah</label><input id="f2" type="number"><button class="btn" onclick="sBayar()">Simpan</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sBayar(){const j=+$('#f2').value,k=$('#f1').value;if(!j)return;D.bayar.push({id:uid(),kk:k,bulan,jml:j});const kk=D.kk.find(x=>x.id==k);D.kas.push({id:uid(),jenis:'in',jml:j,ket:'Iuran '+kk.nama+' '+bl(bulan),tgl:now.toISOString().slice(0,10)});save();cl();render()}
+function fKas(j){ov(`<h2>Kas ${j=='in'?'Masuk':'Keluar'}</h2><label>Jumlah</label><input id="f1" type="number"><label>Keterangan</label><input id="f2"><label>Tanggal</label><input id="f3" type="date" value="${now.toISOString().slice(0,10)}"><button class="btn ${j=='in'?'gr':'rd'}" onclick="sKas('${j}')">Simpan</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sKas(j){const m=+$('#f1').value;if(!m)return;D.kas.push({id:uid(),jenis:j,jml:m,ket:$('#f2').value,tgl:$('#f3').value});save();cl();render()}
+function fSurat(){ov(`<h2>Buat Surat Pengantar</h2><label>Nama warga</label><input id="f1"><label>NIK</label><input id="f2"><label>Alamat</label><input id="f3"><label>Keperluan</label><textarea id="f4" rows="3"></textarea><button class="btn" onclick="sSurat()">Simpan & Cetak</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sSurat(){const s={id:uid(),nama:$('#f1').value.trim(),nik:$('#f2').value,alamat:$('#f3').value,keperluan:$('#f4').value,tgl:tgl};if(!s.nama)return;D.surat.push(s);save();cl();render();cetak(s.id)}
+function cetak(id){const s=D.surat.find(x=>x.id==id),e=D.set;const H=(`<html><body style="font-family:serif;padding:40px"><div style="text-align:center"><b>GANG BALADEWA 3</b><br>Kel. ${e.kel||'-'}, Kec. ${e.kec||'-'}<br>${e.almt||''}<hr></div><h3 style="text-align:center"><u>SURAT PENGANTAR</u></h3><p>Yang bertanda tangan di bawah ini Ketua Gang Baladewa 3 menerangkan bahwa:</p><p>Nama: ${s.nama}<br>NIK: ${s.nik}<br>Alamat: ${s.alamat}</p><p>Adalah benar warga kami dan bermaksud untuk: ${s.keperluan}.</p><p>Demikian surat pengantar ini dibuat untuk dipergunakan sebagaimana mestinya.</p><p style="text-align:right;margin-top:50px">${s.tgl}<br>Ketua<br><br><br><br><u>${e.ketua||'................'}</u></p><script>print()<\/script></body></html>`);outHtml(H,'surat-'+s.nama.replace(/\s+/g,'-')+'.html')}
+function fInv(){ov(`<h2>Tambah Inventaris</h2><label>Nama barang</label><input id="f1"><label>Jumlah</label><input id="f2" type="number" value="1"><label>Kondisi</label><input id="f3" value="Baik"><button class="btn" onclick="sInv()">Simpan</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sInv(){const n=$('#f1').value.trim();if(!n)return;D.inv.push({id:uid(),nama:n,jml:+$('#f2').value,kondisi:$('#f3').value});save();cl();render()}
+function fPinjam(){ov(`<h2>Catat Peminjaman</h2><label>Barang</label><select id="f1">${D.inv.map(i=>`<option>${i.nama}</option>`).join('')}</select><label>Peminjam</label><input id="f2"><button class="btn" onclick="sPinjam()">Simpan</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sPinjam(){const p=$('#f2').value.trim();if(!p)return;D.pinjam.push({id:uid(),barang:$('#f1').value,peminjam:p,tgl:tgl,kembali:false});save();cl();render()}
+function kembali(id){D.pinjam.find(x=>x.id==id).kembali=true;save();render()}
+function fKeg(){ov(`<h2>Tambah Kegiatan/Ronda</h2><label>Nama</label><input id="f1" placeholder="Ronda minggu 2"><label>Tanggal</label><input id="f2" type="date" value="${now.toISOString().slice(0,10)}"><label>Petugas</label><input id="f3"><button class="btn" onclick="sKeg()">Simpan</button><button class="btn o" onclick="cl()">Batal</button>`)}
+function sKeg(){const n=$('#f1').value.trim();if(!n)return;D.keg.push({id:uid(),nama:n,tgl:$('#f2').value,petugas:$('#f3').value});save();cl();render()}
+function simpanSet(){D.set={kel:$('#s3').value,kec:$('#s4').value,ketua:$('#s5').value,almt:$('#s6').value,tarif:+$('#s7').value||0};save();render()}
+function tema(t){document.documentElement.dataset.theme=t}
+const isNat=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+async function dl(n,c,t){if(isNat()){try{const P=Capacitor.Plugins,r=await P.Filesystem.writeFile({path:n,data:c,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:n,url:r.uri,dialogTitle:'Simpan / bagikan '+n})}catch(e){if(!/cancel/i.test(e.message||''))alert('Gagal menyimpan: '+(e.message||e))}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click()}
+function outHtml(H,n){if(isNat())dl(n,H,'text/html');else{const w=open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak');return}w.document.write(H)}}
+function lapHtml(){if(!isNat()){print();return}const c=$('#m').cloneNode(true);c.querySelectorAll('.noprint,button,select').forEach(x=>x.remove());outHtml('<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:sans-serif;padding:16px}.li{display:flex;justify-content:space-between;border-bottom:1px solid #ccc;padding:6px 0}small{display:block;color:#666}.card{margin-bottom:14px}</style></head><body><h2>Laporan Gang Baladewa 3 - '+bl(bulan)+'</h2>'+c.innerHTML+'<script>print()<\/script></body></html>','laporan-'+bulan+'.html')}
+function backup(){dl('backup-baladewa3.json',JSON.stringify(D),'application/json')}
+function restore(i){const f=i.files[0];if(!f)return;f.text().then(t=>{try{D=Object.assign(D,JSON.parse(t));save();render()}catch(e){alert('File tidak valid')}})}
+function csv(){let c='Tanggal,Jenis,Jumlah,Keterangan\n'+D.kas.filter(t=>t.tgl.startsWith(bulan)).map(t=>[t.tgl,t.jenis,t.jml,'"'+(t.ket||'')+'"'].join(',')).join('\n');dl('laporan-'+bulan+'.csv',c,'text/csv')}
+render();
+</script></body></html>
